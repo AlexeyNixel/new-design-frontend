@@ -108,6 +108,16 @@ export default defineNuxtConfig({
     colorMode: false,
     fonts: false,
   },
+  icon: {
+    // Наборы иконок (@iconify-json/*) лежат в зависимостях и отдаются с нашего же
+    // сервера через /api/_nuxt_icon — снаружи (api.iconify.design) в рантайме не ходим.
+    serverBundle: {
+      // Не вшивать 37 МБ icons.json в Nitro-бандл: при такой сборке Rollup
+      // разворачивает все коллекции разом и падает по памяти в Docker
+      // ("Reached heap limit"). JSON остаётся внешним файлом и грузится по требованию.
+      externalizeIconsJson: true,
+    },
+  },
   runtimeConfig: {
     public: {
       apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE,

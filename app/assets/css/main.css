@@ -9,28 +9,23 @@
 @import './theme.css';
 @import './a11y.css';
 
-/* Иконки Nuxt UI / @nuxt/icon (`<UIcon>`, `<Icon>` → <span class="iconify i-mdi-clock">).
-   В режиме mode: "css" имя иконки задаётся не inline-стилем, а правилом
-   `:where(.i-<collection>\:<name>)`, которое Nuxt генератор вставляет инлайн-стилем
-   в <head>. Если это правило не успело прийти (гидрация, кеш, порядок тегов),
-   <span class="iconify"> остаётся пустым — вместо него в разметке ничего нет.
-   Поэтому задаём базовый размер и inline-block сами: этого достаточно, чтобы
-   иконка была видна в маске, а SVG-контент подтянет правило генератора. */
-span.iconify {
-  display: inline-block;
-  vertical-align: -0.125em;
-  width: 1em;
-  height: 1em;
-  flex-shrink: 0;
-  background-color: currentColor;
-  mask-repeat: no-repeat;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%;
+/* Размер иконок. @nuxt/icon вставляет в <head> правило
+   `@layer components { :where(.i-<collection>\:<name>) { width: 1em; height: 1em } }`,
+   которое задаёт свой размер и перебивает размеры от Tailwind (`size-5`, `w-4 h-4`):
+   иконки получались мельче задуманного (16px вместо 20px). Поэтому размер задаём
+   здесь через !important — он сильнее правила генератора.
+   Правило висит на :root и наследуется: чтобы подогнать размер у отдельной иконки,
+   достаточно поставить ей инлайн `style="width: 20px; height: 20px"` или
+   переопределить --icon-size рядом с ней. */
+:root {
+  --icon-size: 1.25em;
 }
 
-/* Размер иконки задаётся классом Tailwind (size-5, w-4 h-4) — они применяются
-   к самому <span>, поэтому базовые 1em выше не мешают: utilities перебивают. */
+.iconify {
+  width: var(--icon-size) !important;
+  height: var(--icon-size) !important;
+  vertical-align: -0.125em;
+}
 
 html {
   scroll-behavior: smooth;

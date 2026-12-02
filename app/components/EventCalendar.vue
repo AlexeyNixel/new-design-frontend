@@ -51,6 +51,8 @@ const upcoming = [...(upcomingData ?? [])]
   // isDeleted приходит то булевым, то строкой 'False'
   .filter(event => String(event.isDeleted).toLowerCase() !== 'true')
   .filter(event => parseEventTime(event.eventTime).isAfter(libraryNow()))
+  // В выходные библиотека закрыта — событие такого дня посетить нельзя
+  .filter(event => isLibraryOpenOnDate(parseEventTime(event.eventTime).format('YYYY-MM-DD')))
   .sort(
     (a, b) =>
       parseEventTime(a.eventTime).valueOf()
@@ -149,27 +151,31 @@ const isEvent = (date: DateValue) => {
   return eventsByDate.value[dateString];
 };
 
-const isMonday = (date: DateValue) => {
-  return dayjs(date.toString()).get('day') === 1;
-};
-
 const isOutsideMonth = (date: DateValue) => {
   return date.month !== calendarDate.value.month;
 };
 
-type DayState = 'event' | 'monday' | 'outside' | 'normal';
+/** Пустой/нерабочий день сетки: без точек, события дня не раскрываются */
+const isClosedDay = (date: DateValue) =>
+  !isLibraryOpenOnDate(dayjs(date.toString()).format('YYYY-MM-DD'));
+
+type DayState = 'event' | 'closed' | 'outside' | 'normal';
 
 const dayState = (date: DateValue): DayState => {
   if (isOutsideMonth(date)) return 'outside';
+  if (isClosedDay(date)) return 'closed';
   if (isEvent(date)) return 'event';
-  if (isMonday(date)) return 'monday';
   return 'normal';
 };
+
+/** Точки под числом — только у дней, когда библиотека открыта */
+const hasDayMarks = (date: DateValue) =>
+  dayState(date) === 'event' || (dayState(date) !== 'closed' && dayExhibitions(date).length > 0);
 
 // Сетка месяца показывается только с sm — в фирменных бирюзовых цветах
 const DAY_CIRCLE_CLASS: Record<DayState, string> = {
   event: 'bg-[#eef5f6] text-primary-800 font-bold cursor-pointer hover:bg-primary-800 hover:text-white',
-  monday: 'text-gray-300',
+  closed: 'text-gray-300',
   outside: 'text-gray-200',
   normal: 'text-gray-600',
 };
@@ -229,11 +235,13 @@ const openWeekday = (label: string) => {
   weekdayFilter.value = index;
 };
 
-/** События выбранного дня недели, сгруппированные по датам (по возрастанию) */
+/** События выбранного дня недели, сгруппированные по датам (по возрастанию).
+ *  Закрытые дни (летний понедельник, технический день) не показываются — посетить нельзя */
 const weekdayGroups = computed(() => {
   if (weekdayFilter.value === null) return [];
   return Object.keys(eventsByDate.value)
     .filter(key => dayjs(key).day() === weekdayFilter.value)
+    .filter(key => isLibraryOpenOnDate(key))
     .sort()
     .map(key => ({
       key,
@@ -248,11 +256,16 @@ const weekdayGroups = computed(() => {
 
 // ——— Листание подробностей ———
 
-/** События, между которыми листают стрелки: ближайшие, события дня недели или дня */
+/**
+ * События, между которыми листают стрелки: ближайшие, события дня недели или дня.
+ * События закрытых дней в ленту не попадают — их нельзя посетить.
+ */
 const detailList = computed<Event[]>(() => {
   if (nearestMode.value) return upcoming;
   if (weekdayFilter.value !== null) return weekdayGroups.value.flatMap(group => group.events);
-  return dayEvents.value ?? [];
+  return (dayEvents.value ?? []).filter(event =>
+    isLibraryOpenOnDate(parseEventTime(event.eventTime).format('YYYY-MM-DD')),
+  );
 });
 
 const detailIndex = computed(() =>
@@ -291,7 +304,7 @@ const upLabel = computed(() =>
 const weekdayCount = (label: string) => {
   const index = weekdayIndex(label);
   return Object.entries(eventsByDate.value)
-    .filter(([key]) => dayjs(key).day() === index)
+    .filter(([key]) => dayjs(key).day() === index && isLibraryOpenOnDate(key))
     .reduce((sum, [, list]) => sum + list.length, 0);
 };
 
@@ -322,7 +335,7 @@ const monthDays = computed(() =>
       date: day.date(),
       weekday: WEEKDAY_KEYS[day.day()],
       label: day.format('D MMMM, dddd'),
-      isMonday: day.day() === 1,
+      isClosed: isClosedDay(date),
       count: eventsByDate.value[key]?.length ?? 0,
     };
   }),
@@ -336,28 +349,34 @@ const sortByTime = (list: Event[]) =>
   );
 
 const selectedDayEvents = computed(() =>
-  sortByTime(eventsByDate.value[selectedDay.value] ?? []),
+  isSelectedDayClosed.value ? [] : sortByTime(eventsByDate.value[selectedDay.value] ?? []),
 );
 
 /** Выставки, которые идут в выбранный день (desktop — по дню из dayEvents, mobile — selectedDay) */
 const selectedDayExhibitions = computed(() => {
+  if (isSelectedDayClosed.value) return [];
   const key = dayEvents.value?.length
     ? parseEventTime(dayEvents.value[0]!.eventTime).format('YYYY-MM-DD')
     : selectedDay.value;
   return exhibitionsOnDay(exhibitions.value, key, parseEventTime);
 });
 
-/** Выставки, которые идут в конкретный день сетки — для цветного кружка под числом */
+/** Выставки, которые идут в конкретный день сетки — для цветного кружка под числом.
+ *  В выходные библиотека закрыта — доступа к выставке нет, поэтому значков нет */
 const dayExhibitions = (date: DateValue) =>
-  exhibitionsOnDay(
-    exhibitions.value,
-    dayjs(date.toString()).format('YYYY-MM-DD'),
-    parseEventTime,
-  );
+  isClosedDay(date)
+    ? []
+    : exhibitionsOnDay(
+        exhibitions.value,
+        dayjs(date.toString()).format('YYYY-MM-DD'),
+        parseEventTime,
+      );
 
-/** Выставки в дне по ключу `YYYY-MM-DD` */
+/** Выставки в дне по ключу `YYYY-MM-DD` — в закрытые дни не показываются */
 const exhibitionsOnDayKey = (dayKey: string) =>
-  exhibitionsOnDay(exhibitions.value, dayKey, parseEventTime);
+  isLibraryOpenOnDate(dayKey)
+    ? exhibitionsOnDay(exhibitions.value, dayKey, parseEventTime)
+    : [];
 
 /** Есть ли в показанном месяце хоть одна выставка — иначе легенда про них лишняя */
 const monthHasExhibitions = computed(() =>
@@ -370,7 +389,8 @@ const selectedDayLabel = computed(() => {
   return prefix + day.format('D MMMM, dddd');
 });
 
-const isSelectedMonday = computed(() => dayjs(selectedDay.value).day() === 1);
+/** Выбранный день — закрытый/технический: события и выставки в нём не показываются */
+const isSelectedDayClosed = computed(() => !isLibraryOpenOnDate(selectedDay.value));
 
 /** Ближайший следующий день месяца с событиями */
 const nextEventDay = computed(() =>
@@ -537,12 +557,12 @@ onMounted(async () => {
               type="button"
               role="option"
               :aria-selected="day.key === selectedDay"
-              :aria-label="`${day.label}${day.count ? `, событий: ${day.count}` : ''}`"
+              :aria-label="`${day.label}${day.count && !day.isClosed ? `, событий: ${day.count}` : ''}${day.isClosed ? ', библиотека закрыта' : ''}`"
               class="relative flex flex-col items-center justify-center shrink-0 w-11 h-16 rounded-xl snap-center transition-colors"
               :class="[
                 day.key === selectedDay
                   ? 'bg-info text-white shadow-sm'
-                  : day.isMonday
+                  : day.isClosed
                     ? 'bg-gray-50 text-gray-400'
                     : 'bg-gray-50 text-gray-800 active:bg-gray-100',
                 day.key === todayKey && day.key !== selectedDay
@@ -559,12 +579,12 @@ onMounted(async () => {
               </span>
               <span class="text-base font-bold leading-tight">{{ day.date }}</span>
               <span
-                v-if="day.count"
+                v-if="day.count && !day.isClosed"
                 class="mt-0.5 size-1.5 rounded-full"
                 :class="day.key === selectedDay ? 'bg-white' : 'bg-info'"
               />
               <span
-                v-else-if="day.isMonday"
+                v-else-if="day.isClosed"
                 class="text-[9px] leading-none mt-0.5"
               >вых.</span>
               <span
@@ -610,7 +630,7 @@ onMounted(async () => {
                 class="py-3 text-center"
               >
                 <p class="text-sm text-gray-500">
-                  {{ isSelectedMonday ? 'Понедельник — выходной день' : 'В этот день событий нет' }}
+                  {{ isSelectedDayClosed ? 'Библиотека закрыта — в этот день посетить её нельзя' : 'В этот день событий нет' }}
                 </p>
                 <button
                   v-if="nextEventDay"
@@ -694,12 +714,12 @@ onMounted(async () => {
                     DAY_CIRCLE_CLASS[dayState(day)],
                     dayState(day) !== 'outside' && isTodayDate(day) ? 'ring-2 ring-primary-50 ring-inset' : '',
                   ]"
-                  :title="dayState(day) === 'monday' ? 'Выходной' : undefined"
+                  :title="dayState(day) === 'closed' ? 'Библиотека закрыта' : undefined"
                   @click.stop="dayState(day) === 'event' && openDay(isEvent(day) ?? [])"
                 >
                   <span class="leading-none">{{ day.day }}</span>
                   <span
-                    v-if="dayState(day) === 'event' || dayExhibitions(day).length"
+                    v-if="hasDayMarks(day)"
                     class="absolute bottom-1 flex gap-0.5 items-center"
                   >
                     <!-- Синие точки — сколько событий в день (не больше трёх) -->

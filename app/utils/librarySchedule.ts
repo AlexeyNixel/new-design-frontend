@@ -93,6 +93,16 @@ const hoursFor = (day: Date) =>
 export const getLibrarySeason = (date = new Date()): LibrarySeason =>
   seasonOf(nowInNovosibirsk(date).day);
 
+/**
+ * Работает ли библиотека в день по его дате (ключ `YYYY-MM-DD`).
+ * Учитывает и день недели, и расписание месяца: летом выходная не пятница,
+ * а понедельник — выходной. Технический день (последний день месяца) — тоже закрыто.
+ */
+export const isLibraryOpenOnDate = (dayKey: string): boolean => {
+  const day = new Date(`${dayKey}T00:00:00Z`);
+  return hoursFor(day) !== null;
+};
+
 /** Неделя с понедельника для показа; hours = null — выходной */
 export const getWeekSchedule = (season: LibrarySeason) =>
   WEEK_ORDER.map(index => ({

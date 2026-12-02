@@ -100,9 +100,11 @@
             @apply font-bold text-lg md:text-xl mb-2 mt-8;
         }
 
-        /* перенос длинных слов и ссылок в узкой колонке, а не распирание строки */
-        overflow-wrap: break-word;
-        hyphens: auto;
+        /* слова не разрываются по слогам и не ломаются посередине:
+           не влезло — слово целиком уходит на новую строку */
+        overflow-wrap: normal;
+        word-break: normal;
+        hyphens: manual;
 
         h1:first-child,
         h2:first-child,

@@ -335,7 +335,7 @@ const monthDays = computed(() =>
       date: day.date(),
       weekday: WEEKDAY_KEYS[day.day()],
       label: day.format('D MMMM, dddd'),
-      isClosed: isClosedDay(date),
+      isClosed: isLibraryOpenOnDate(key) === false,
       count: eventsByDate.value[key]?.length ?? 0,
     };
   }),

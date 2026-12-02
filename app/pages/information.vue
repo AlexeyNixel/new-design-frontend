@@ -32,7 +32,7 @@
             </h3>
             <Icon
               class="text-gray-400 transition-transform duration-300 group-hover:translate-x-1 mt-auto ml-auto"
-              name="i-heroicons-chevron-right"
+              name="fa-chevron-right"
             />
           </div>
         </NuxtLink>
@@ -52,80 +52,80 @@ const links = reactive([
   {
     title: 'Основные сведения',
     slug: '/post/2021-10-12-osnovnye-svedenija',
-    icon: 'i-mdi-information',
+    icon: 'i-fa-solid-info-circle',
     color: 'bg-blue-500',
   },
   {
     title: 'Структура библиотеки',
     slug: '/page/struktura-biblioteki',
-    icon: 'i-mdi-sitemap',
+    icon: 'i-fa-solid-sitemap',
     color: 'bg-green-500',
   },
   {
     title: 'Документы',
     slug: '/post/2021-10-12-dokumenty',
-    icon: 'i-mdi-file-document',
+    icon: 'i-fa-solid-file-alt',
     color: 'bg-purple-500',
   },
   {
     title: 'Образование',
     slug: '/post/2021-11-12-obrazovanie',
-    icon: 'i-mdi-school',
+    icon: 'i-fa-solid-graduation-cap',
     color: 'bg-[#25cae9]',
   },
   {
     title: 'Образовательные стандарты',
     slug: '/post/2021-11-12-obrazovatelnye-standarty',
-    icon: 'i-mdi-medal',
+    icon: 'i-fa-solid-award',
     color: 'bg-amber-500',
   },
   {
     title: 'Руководство. Педагогический (научно-педагогический) состав',
     slug: '/post/2021-11-13-rukovodstvo-pedagogicheskij-nauchno-pedagogicheskij-sostav',
-    icon: 'i-mdi-account-group',
+    icon: 'i-fa-solid-users',
     color: 'bg-pink-500',
   },
   {
     title:
       'Материально-техническое обеспечение и оснащенность образовательного процесса',
     slug: '/post/2021-11-13-materialno-tehnicheskoe-obespechenie-i-osnaschennost-obrazovatelnogo-protsessa',
-    icon: 'i-mdi-laptop',
+    icon: 'i-fa-solid-laptop-house',
     color: 'bg-teal-500',
   },
   {
     title: 'Стипендии и иные виды материальной поддержки',
     slug: '/post/2021-11-13-stipendii-i-inye-vidy-materialnoj-podderzhki',
-    icon: 'i-mdi-cash',
+    icon: 'i-fa-solid-hand-holding-usd',
     color: 'bg-emerald-500',
   },
   {
     title: 'Платные образовательные услуги',
     slug: '/post/2021-11-13-platnye-obrazovatelnye-uslugi',
-    icon: 'i-mdi-cash-multiple',
+    icon: 'i-fa-solid-money-bill-wave',
     color: 'bg-orange-500',
   },
   {
     title: 'Финансово-хозяйственная деятельность',
     slug: '/post/2021-11-13-finansovo-hozjajstvennaja-dejatelnost',
-    icon: 'i-mdi-chart-line',
+    icon: 'i-fa-solid-chart-line',
     color: 'bg-indigo-500',
   },
   {
     title: 'Вакантные места для приема (перевода)',
     slug: '/post/2021-11-13-vakantnye-mesta-dlja-priema-perevoda',
-    icon: 'i-mdi-account-plus',
+    icon: 'i-fa-solid-user-plus',
     color: 'bg-cyan-500',
   },
   {
     title: 'Архив мероприятий Учебного центра',
     slug: '/post/2021-11-13-arhiv-meroprijatij-uchebnogo-tsentra',
-    icon: 'i-mdi-archive',
+    icon: 'i-fa-solid-archive',
     color: 'bg-violet-500',
   },
   {
     title: 'Планы реализации программ ДПО',
     slug: '/post/2021-11-13-plany-realizatsii-programm-dpo',
-    icon: 'i-mdi-calendar',
+    icon: 'i-fa-solid-calendar-alt',
     color: 'bg-rose-500',
   },
 ]);

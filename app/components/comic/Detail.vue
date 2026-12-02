@@ -63,7 +63,7 @@
               class="inline-flex items-center gap-2 rounded-xl px-5 py-3 font-semibold text-white ring-1 ring-inset ring-white/40 transition-colors hover:bg-white/10"
             >
               <Icon
-                name="i-simple-icons-telegram"
+                name="i-ix-telegram-logo"
                 class="h-5 w-5"
               />
               Наш телеграм канал

@@ -10,7 +10,7 @@
     <template #trailing>
       <UButton
         variant="link"
-        icon="i-heroicons-magnifying-glass"
+        icon="i-heroicons-outline-search"
       />
     </template>
   </UInput>

@@ -34,7 +34,7 @@ const networks = computed(() => {
     },
     {
       label: 'Telegram',
-      icon: 'i-simple-icons-telegram',
+      icon: 'i-ix-telegram-logo',
       href: `https://t.me/share/url?url=${encodeURIComponent(withUtm('telegram'))}&text=${title}`,
     },
     {

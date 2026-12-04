@@ -2,16 +2,11 @@ import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 
-// Публичный адрес сайта — для sitemap, robots.txt и canonical
-// Кеш для медиа из CMS (30 дней) и для файлов public/ без хеша в имени (7 дней)
 const MEDIA_CACHE = 'public, max-age=2592000';
 const STATIC_CACHE = 'public, max-age=604800, stale-while-revalidate=86400';
 
-// S3-хранилище Silo — бакеты `site` (файлы старого сайта) и `dev` (загрузки CMS)
 const STORAGE_HOST = 'https://s3.infomania.ru';
 
-// Правила кеша для файлов в корне public/ (картинки, иконки, манифест).
-// Маски вида '/*.png' роутер Nitro не поддерживает — перечисляем файлы явно.
 const publicFileCacheRules = Object.fromEntries(
   readdirSync('public', { withFileTypes: true })
     .filter(entry => entry.isFile() && !entry.name.endsWith('.txt'))
@@ -33,7 +28,6 @@ export default defineNuxtConfig({
       },
       meta: [{ name: 'theme-color', content: '#157486' }],
       link: [
-        // Иконки: .ico — для старых браузеров и ботов, SVG — для современных вкладок
         { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
         { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
@@ -51,13 +45,10 @@ export default defineNuxtConfig({
         },
       ],
       script: [
-        // Виджет онлайн-чата Jivo — подключается на всех страницах
         {
           src: '//code.jivo.ru/widget/yWouUDfRrz',
           tagPosition: 'bodyClose',
         },
-        // Яндекс.Метрика (счётчик 29661290): Вебвизор, карта кликов, точный отказ,
-        // ssr:true — чтобы переходы между страницами (client-side навигация Nuxt) тоже считались визитами
         {
           innerHTML: `
             (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -75,13 +66,11 @@ export default defineNuxtConfig({
             });
           `,
         },
-        // Счётчик culturaltracking.ru (pixelId 3163)
-        // {
-        //   'async': 'true',
-        //   'src': 'https://culturaltracking.ru/static/js/spxl.js?pixelId=3163',
-        //   'data-pixel-id': 3163,
-        // },
-        // Umami (self-hosted, metric.infomania.ru)
+        {
+          'async': 'true',
+          'src': 'https://culturaltracking.ru/static/js/spxl.js?pixelId=3163',
+          'data-pixel-id': 3163,
+        },
         {
           'defer': true,
           'src': 'https://metric.infomania.ru/script.js',

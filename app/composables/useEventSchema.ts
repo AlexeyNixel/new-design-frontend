@@ -62,6 +62,10 @@ export const useEventSchema = () => {
       'startDate':
         parseEventTime(event.eventTime).format('YYYY-MM-DDTHH:mm:ss')
         + LIBRARY_UTC_OFFSET,
+      // Окончание — только если указано в админке
+      'endDate': event.eventTimeEnd
+        ? parseEventTime(event.eventTimeEnd).format('YYYY-MM-DDTHH:mm:ss') + LIBRARY_UTC_OFFSET
+        : undefined,
       'eventStatus': 'https://schema.org/EventScheduled',
       'eventAttendanceMode': isOnline
         ? 'https://schema.org/OnlineEventAttendanceMode'

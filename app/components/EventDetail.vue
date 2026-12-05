@@ -22,6 +22,14 @@ const formatTime = (date: Date | string) => {
   return parseEventTime(date).format('HH:mm');
 };
 
+/** «15:00 – 16:30», если у события указано время окончания; иначе только начало */
+const formatTimeRange = (item: Pick<Event, 'eventTime' | 'eventTimeEnd'>) => {
+  const start = formatTime(item.eventTime);
+  return item.eventTimeEnd
+    ? `${start} – ${parseEventTime(item.eventTimeEnd).format('HH:mm')}`
+    : start;
+};
+
 /** Цвет полоски в списке — как у плаката типа; у встреч плакат белый, поэтому полоска бирюзовая */
 const LIST_ACCENT: Record<EventCategory, string> = {
   master: 'bg-[#F2B632]',
@@ -55,13 +63,13 @@ const ticket = computed(() =>
   }),
 );
 
-/** «Сегодня, 15:00» или «Пт, 24 октября, 16:00» */
+/** «Сегодня, 15:00–16:30» или «Пт, 24 октября, 16:00» */
 const when = computed(() => {
   if (!props.selectedEvent) return '';
   const time = parseEventTime(props.selectedEvent.eventTime);
   const day
     = eventDayBadge(props.selectedEvent.eventTime) ?? time.format('dd, D MMMM');
-  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${time.format('HH:mm')}`;
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${formatTimeRange(props.selectedEvent)}`;
 });
 </script>
 
@@ -87,7 +95,7 @@ const when = computed(() => {
       <span class="min-w-0 flex-1">
         <span class="flex items-center gap-1.5 text-xs">
           <span class="font-bold tabular-nums text-primary-800">{{
-            formatTime(item.eventTime)
+            formatTimeRange(item)
           }}</span>
           <span
             class="text-gray-300"

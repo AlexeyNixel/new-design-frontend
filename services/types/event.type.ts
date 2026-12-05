@@ -6,6 +6,8 @@ export interface Event {
   age: number;
   place: string;
   eventTime: Date;
+  /** Время окончания (необязательное); null — не указано. Хранится так же «наивно», как eventTime */
+  eventTimeEnd?: Date | string | null;
   /** Тип события, который указал редактор; null — не указан (старые события) */
   category?: 'MASTER' | 'MUSIC' | 'GAME' | 'TALK' | null;
   isDeleted: boolean;

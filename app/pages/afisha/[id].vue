@@ -25,7 +25,7 @@
             </span>
             <span class="pt-1 text-lg font-medium leading-tight sm:text-xl">
               {{ month }} {{ start.format('YYYY') }}<br>
-              <span class="opacity-75">{{ start.format('dddd') }}, {{ start.format('HH:mm') }}</span>
+              <span class="opacity-75">{{ start.format('dddd') }}, {{ timeRange }}</span>
             </span>
             <span
               v-if="Number(event.age)"
@@ -121,7 +121,7 @@
           <!-- Прошедшим событием делиться незачем -->
           <CommonShareButtons
             v-if="!isPast"
-            :title="`${event.title} — ${start.format('D MMMM, HH:mm')}`"
+            :title="`${event.title} — ${start.format('D MMMM')}, ${timeRange}`"
           />
           <UButton
             to="/afisha"
@@ -148,6 +148,10 @@ const toEventSchema = useEventSchema();
 const { data: event } = await eventApi.getOneEvent(route.params.id as string);
 
 const start = parseEventTime(event.eventTime);
+// «15:00 – 16:30», если указано время окончания
+const timeRange = event.eventTimeEnd
+  ? `${start.format('HH:mm')} – ${parseEventTime(event.eventTimeEnd).format('HH:mm')}`
+  : start.format('HH:mm');
 // «октября», а не «октябрь»: родительный падеж dayjs даёт только рядом с числом
 const month = start.format('D MMMM').split(' ')[1];
 const category = eventCategory(event);
@@ -169,7 +173,7 @@ const text = stripHtml(event.content);
 usePageSeo({
   title: `${event.title} — ${start.format('D MMMM')}`,
   description: truncateText(
-    `${start.format('D MMMM, HH:mm')}${placeName ? `, ${placeName}` : ''}. ${text}`,
+    `${start.format('D MMMM')}, ${timeRange}${placeName ? `, ${placeName}` : ''}. ${text}`,
   ),
   type: 'article',
 });

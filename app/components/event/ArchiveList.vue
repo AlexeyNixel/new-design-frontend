@@ -33,6 +33,14 @@
         {{ description(event) }}
       </p>
 
+      <!-- Пушкинская карта: текст добавляет сайт по флагу isPushkin -->
+      <p
+        v-if="pushkinTicketText(event)"
+        class="mt-1 text-sm font-semibold leading-snug text-gray-700"
+      >
+        {{ pushkinTicketText(event) }}
+      </p>
+
       <button
         v-if="description(event) && description(event).length > CLAMP_CHARS"
         type="button"
@@ -60,7 +68,10 @@ const parseEventTime = useParseEventTime();
 
 const formatDate = (value: Date | string) => parseEventTime(value).format('D MMMM YYYY');
 
-/** Текст без добавленного бэкендом блока «На это событие можно купить билет …» */
+/**
+ * Текст описания — как его написал редактор, без старого блока «На это событие
+ * можно купить билет …» (его раньше дописывал бэкенд).
+ */
 const description = (event: Event) => {
   const text = stripHtml(event.content).replace(/На это событие можно купить билет[^.]*\./g, '').trim();
   return text.replace(/^Количество мест ограничено\.\s*/i, '');

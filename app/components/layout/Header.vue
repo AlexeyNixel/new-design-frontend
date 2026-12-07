@@ -5,10 +5,11 @@
     >
       <NuxtLink
         to="/"
-        class="shrink-0 w-24 sm:w-28 lg:w-32 rounded-lg transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-700"
+        class="shrink-0 relative w-24 sm:w-28 lg:w-32 rounded-lg transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-700"
         aria-label="НОМБ — на главную"
       >
         <Logo class="block w-full h-auto" />
+        <Snowfall />
       </NuxtLink>
 
       <!-- Поиск — главное действие шапки, поэтому это сразу поле ввода с подсказками.

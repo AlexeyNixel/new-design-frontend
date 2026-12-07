@@ -68,7 +68,10 @@
             v-for="event in upcoming"
             :key="event.id"
           >
-            <EventPoster :event="event" />
+            <EventPoster
+              :event="event"
+              show-pushkin-note
+            />
           </li>
         </ul>
       </section>

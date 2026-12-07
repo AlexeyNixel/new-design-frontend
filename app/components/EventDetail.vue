@@ -71,6 +71,18 @@ const when = computed(() => {
     = eventDayBadge(props.selectedEvent.eventTime) ?? time.format('dd, D MMMM');
   return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${formatTimeRange(props.selectedEvent)}`;
 });
+
+/**
+ * Описание события без старого блока «На это событие можно купить билет …»:
+ * раньше его дописывал бэкенд. В календаре информация о покупке не нужна —
+ * про Пушкинскую карту пишет только страница /pushkinskaya-karta.
+ */
+const contentHtml = computed(() => {
+  const html = props.selectedEvent?.content
+    ?.replace(/На это событие можно купить билет[^.]*\./g, '')
+    .trim();
+  return html ? fitTables(html) : '';
+});
 </script>
 
 <template>
@@ -212,20 +224,6 @@ const when = computed(() => {
           />
           {{ eventPriceLabel(ticket) }}
         </li>
-        <li
-          v-if="ticket.pushkin"
-          class="info-row"
-        >
-          <UIcon
-            name="i-heroicons-credit-card"
-            class="info-icon"
-          />
-          {{
-            ticket.price || ticket.url
-              ? 'Можно по Пушкинской карте'
-              : 'Билет по Пушкинской карте'
-          }}
-        </li>
       </ul>
 
       <!-- Кнопка покупки — только на полной странице события: в календаре она не нужна -->
@@ -258,12 +256,12 @@ const when = computed(() => {
     </div>
 
     <div
-      v-if="selectedEvent.content"
+      v-if="contentHtml"
       class="px-3.5 pt-1 pb-3"
     >
       <div
         class="tiptap max-w-none text-sm text-start"
-        v-html="fitTables(selectedEvent.content)"
+        v-html="contentHtml"
       />
     </div>
   </article>

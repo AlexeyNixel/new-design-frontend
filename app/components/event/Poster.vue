@@ -46,6 +46,15 @@
       >
         {{ description }}
       </p>
+
+      <!-- Про Пушкинскую карту — только на странице «Пушкинская карта»;
+           текст добавляется сайтом по флагу isPushkin, а не хранится в описании -->
+      <p
+        v-if="showPushkinNote && pushkinNote"
+        class="mt-2 text-sm font-semibold leading-snug"
+      >
+        {{ pushkinNote }}
+      </p>
     </NuxtLink>
 
     <button
@@ -98,6 +107,9 @@ import { eventDayBadge } from '~/composables/useEventTime';
  */
 const props = defineProps<{
   event: Event;
+  /** Показывать строку «На это событие можно купить билет по Пушкинской карте» —
+   *  только на странице «Пушкинская карта» */
+  showPushkinNote?: boolean;
 }>();
 
 const parseEventTime = useParseEventTime();
@@ -108,9 +120,17 @@ const formatTime = (date: Date | string) => parseEventTime(date).format('HH:mm')
 const monthGenitive = (date: Date | string) =>
   parseEventTime(date).format('D MMMM').split(' ')[1];
 
-/** Текст описания без добавленного бэкендом блока «На это событие можно купить билет …» */
+/**
+ * Описание события — как его написал редактор.
+ * Старый блок «На это событие можно купить билет …» (его раньше дописывал бэкенд)
+ * не показываем: в афише информации о покупке не нужно, на странице Пушкинской
+ * карты текст формирует pushkinTicketText() по флагу isPushkin.
+ */
 const description = computed(() =>
   stripHtml(props.event.content).replace(/На это событие можно купить билет[^.]*\./g, '').trim());
+
+/** Строка про покупку по Пушкинской карте: пустая, если событие не по карте */
+const pushkinNote = computed(() => pushkinTicketText(props.event));
 
 /**
  * Показывать кнопку, только если текст не влезает в четыре строки.

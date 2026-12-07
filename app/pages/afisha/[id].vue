@@ -71,8 +71,8 @@
             </a>
           </div>
 
-          <!-- Билет: ссылка из админки (или найденная в тексте), плашка Пушкинской карты -->          <div
-            v-if="ticket.url || ticket.pushkin || showFree"
+          <!-- Билет: ссылка из админки (или найденная в тексте) -->          <div
+            v-if="ticket.url || showFree"
             class="mt-6 flex flex-wrap items-center gap-3"
           >
             <a
@@ -89,16 +89,6 @@
               Купить билет
             </a>
             <span
-              v-if="ticket.pushkin"
-              class="inline-flex items-center gap-2 rounded-full bg-black/10 px-4 py-2 text-sm font-medium"
-            >
-              <UIcon
-                name="i-heroicons-credit-card-20-solid"
-                class="size-5 shrink-0 opacity-80"
-              />
-              Можно по Пушкинской карте
-            </span>
-            <span
               v-if="showFree"
               class="inline-flex items-center gap-2 rounded-full bg-black/10 px-4 py-2 text-sm font-medium"
             >
@@ -112,9 +102,9 @@
         </header>
 
         <div
-          v-if="event.content"
+          v-if="contentHtml"
           class="tiptap mt-6 max-w-none rounded-3xl bg-white p-6 ring-1 ring-gray-200 sm:p-10"
-          v-html="fitTables(event.content)"
+          v-html="contentHtml"
         />
 
         <footer class="mt-6 flex flex-wrap items-center justify-between gap-4">
@@ -169,7 +159,16 @@ const breadcrumbItems = [
 ];
 useBreadcrumbSchema(breadcrumbItems);
 
-const text = stripHtml(event.content);
+/**
+ * Описание без старого блока «На это событие можно купить билет …» (его раньше
+ * дописывал бэкенд). Про Пушкинскую карту пишет только /pushkinskaya-karta.
+ */
+const cleanContent = computed(() =>
+  (event.content ?? '').replace(/На это событие можно купить билет[^.]*\./g, '').trim());
+
+const contentHtml = computed(() => (cleanContent.value ? fitTables(cleanContent.value) : ''));
+
+const text = stripHtml(cleanContent.value);
 usePageSeo({
   title: `${event.title} — ${start.format('D MMMM')}`,
   description: truncateText(

@@ -97,6 +97,15 @@ export default defineNuxtConfig({
     colorMode: false,
     fonts: false,
   },
+  // Иконки встраиваются в бандл при сборке, а не грузятся с api.iconify.design:
+  // в production-сборке ходить в сеть за иконкой нельзя (на билд-сервере её может не быть),
+  // иначе получаем `[Icon] failed to load icon …`. Коллекции — пакеты @iconify-json/*.
+  icon: {
+    mode: 'svg',
+    serverBundle: {
+      collections: ['heroicons', 'lucide', 'iconoir', 'bxl'],
+    },
+  },
   runtimeConfig: {
     public: {
       apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE,

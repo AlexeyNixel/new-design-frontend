@@ -9,7 +9,7 @@
       action="/post"
       @submit.prevent="submit()"
     >
-      <label class="group flex items-center gap-2.5 h-11 px-4 rounded-xl bg-neutral-100 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-2 focus-within:ring-primary-700 hover:ring-primary-700/40">
+      <label class="group flex items-center gap-2.5 h-11 px-4 rounded-xl bg-white ring-1 ring-[#dbe3ea] transition focus-within:bg-white focus-within:ring-2 focus-within:ring-primary-700 hover:ring-primary-700/40">
         <UIcon
           name="i-heroicons-magnifying-glass"
           class="size-5 shrink-0 text-primary-700"

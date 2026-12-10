@@ -1,5 +1,7 @@
 <template>
-  <div class="bg-white">
+  <!-- Фон светлого серо-голубого оттенка (#f1f5f9), чтобы белая снежная шапка
+       на навигации читалась «снегом на крыше», а не сливалась с фоном -->
+  <div class="bg-[#f1f5f9]">
     <header
       class="site-header max-w-[1710px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-3 lg:gap-5 h-16 sm:h-20"
     >
@@ -38,7 +40,7 @@
                 class="size-5"
               />
               <span
-                class="absolute -top-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-white"
+                class="absolute -top-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-[#f1f5f9]"
                 :class="status ? (status.isOpen ? 'bg-emerald-500' : 'bg-amber-400') : 'bg-gray-300'"
                 aria-hidden="true"
               />
@@ -192,7 +194,7 @@
         <button
           type="button"
           class="icon-btn flex md:hidden"
-          :class="{ 'bg-[#eef5f6] text-primary-800': mobileSearchOpen }"
+          :class="{ 'bg-[#dbe7ea] text-primary-800': mobileSearchOpen }"
           :aria-label="mobileSearchOpen ? 'Закрыть поиск' : 'Поиск по сайту'"
           :aria-expanded="mobileSearchOpen"
           @click="mobileSearchOpen = !mobileSearchOpen"
@@ -358,11 +360,12 @@ const socialLinks = [
 }
 
 .info-chip:hover {
-  background-color: var(--color-neutral-100);
+  /* был neutral-100 (#f5f5f5) — на фоне #f1f5f9 почти незаметен */
+  background-color: #e2e8f0;
 }
 
 .info-chip--open {
-  background-color: #eef5f6;
+  background-color: #dbe7ea;
 }
 
 .info-chip__icon {
@@ -374,7 +377,8 @@ const socialLinks = [
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 0.5rem;
-  background-color: #eef5f6;
+  /* плашка иконки была #eef5f6 — на #f1f5f9 сливалась с фоном шапки */
+  background-color: #dbe7ea;
   color: var(--color-primary-700);
 }
 
@@ -390,7 +394,7 @@ const socialLinks = [
 }
 
 .icon-btn:hover {
-  background-color: #eef5f6;
+  background-color: #dbe7ea;
   color: var(--color-primary-800);
 }
 

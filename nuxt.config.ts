@@ -103,7 +103,7 @@ export default defineNuxtConfig({
   icon: {
     mode: 'svg',
     serverBundle: {
-      collections: ['heroicons', 'lucide', 'iconoir', 'bxl'],
+      collections: ['heroicons', 'lucide', 'iconoir', 'bxl', 'mdi', 'mingcute', 'mynaui'],
     },
   },
   runtimeConfig: {

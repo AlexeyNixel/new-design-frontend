@@ -23,8 +23,7 @@
   `PageBlocksPerson`, `PageBlocksBanner`, `PageBlocksRichText`, `PageBlocksArchive`)
 - Диспетчер блоков: `app/components/page-blocks/Renderer.vue` (`PageBlocksRenderer`,
   принимает `PageContentBlock[]`, без `hero`)
-- Пример с локальными данными (без бэкенда — данные объявлены прямо
-  в `<script setup>`): `app/pages/page/mediateka.vue`
+- Готовый массив блоков для импорта в админку — `docs/mediateka.json`
 - Универсальный обработчик с данными от бэкенда: `app/pages/page/[slug].vue`.
   Если `page.blocks` непустой — страница рендерится блоками (новый формат);
   если `blocks` отсутствует/пуст — рендерится `page.content` через `v-html`,
@@ -56,7 +55,7 @@
 
 - **Новый формат** (`page.blocks` — непустой массив): из `blocks` извлекается
   блок `type === 'hero'` (если есть) — он рендерится через `PageBlocksHero`
-  на всю ширину, как в `mediateka.vue`. Остальные блоки (`PageContentBlock[]`,
+  на всю ширину. Остальные блоки (`PageContentBlock[]`,
   без `hero`) передаются в `PageBlocksRenderer` внутри белой карточки-контейнера.
   Если блока `hero` нет, вместо него над блоками выводится обычный `<h1>`
   с `page.title`.

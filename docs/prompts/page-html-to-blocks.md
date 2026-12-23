@@ -12,7 +12,7 @@
 - Типы (единственный источник правды по контракту): `services/types/page.type.ts`
 - Компоненты блоков: `app/components/page-blocks/*.vue`
 - Диспетчер: `app/components/page-blocks/Renderer.vue`
-- Эталон готовой страницы на блоках: `app/pages/page/mediateka.vue`
+- Эталон готовой страницы на блоках: `docs/mediateka.json`
 - Обработчик обоих форматов: `app/pages/page/[slug].vue`
 
 ---
@@ -32,7 +32,7 @@
 Если проект доступен — сверь формат с `services/types/page.type.ts`
 (discriminated union по полю `type`) и с вёрсткой компонентов
 `app/components/page-blocks/*.vue`. Эталон итогового набора блоков —
-`app/pages/page/mediateka.vue`.
+`docs/mediateka.json`.
 
 ## Типы блоков
 
